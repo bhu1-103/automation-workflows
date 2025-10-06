@@ -1,0 +1,325 @@
+{
+  "name": "productivity checker",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b1d596f7-2acc-4a48-8c22-b4da8b496edc",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fa7367ba-5dd4-4e30-86c7-ee1d37daebd5",
+              "name": "mailIDs",
+              "value": "[\n\"103.bhuvan@gmail.com\",\n\"bhuvan.e.103@gmail.com\"\n]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4d7a2b6b-728d-40b6-8048-5319809a2c81",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "mailIDs",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "6ad20fb2-94ed-4f1d-b73e-24cc2c131a4c",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "fromEmail": "bhu2fafo@gmail.com",
+        "toEmail": "={{ $json.mailIDs }}",
+        "subject": "productivity check",
+        "message": "=It's  {{ $now }}. Time to log.",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "enter profile",
+              "placeholder": "bhu1/bhu2",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "requests?",
+              "placeholder": "ping, etc",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "1167d08a-e783-4a57-9022-b68575e2d77f",
+      "name": "SendAndWait email",
+      "webhookId": "606f0101-b43e-48cd-9f5a-a6fb9d17e892",
+      "credentials": {
+        "smtp": {
+          "id": "5NQPK4gFhlAUL6Wj",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2989d26e-95b1-49fe-ad45-6440248d7ba4",
+              "leftValue": "={{ $json.data['enter profile'] }}",
+              "rightValue": "bhu1",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "646298b6-97a6-4250-8e70-7fce60a87761",
+              "leftValue": "={{ $json.data['requests?'] }}",
+              "rightValue": "ping",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "129e4e6c-b9b2-46cd-a6a1-c9a10aa354b7",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "command": "curl ifconfig.me"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        -96
+      ],
+      "id": "89004ba6-59b4-4a48-b383-225df91181a0",
+      "name": "Execute Command"
+    },
+    {
+      "parameters": {
+        "fromEmail": "bhu2fafo@gmail.com",
+        "toEmail": "={{ $('Split Out').item.json.mailIDs }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1296,
+        96
+      ],
+      "id": "29f4413a-1353-43a0-87a1-8657503d3e43",
+      "name": "Send email",
+      "webhookId": "094f9077-d0dc-4e3b-9ef9-ed42508b981f",
+      "credentials": {
+        "smtp": {
+          "id": "5NQPK4gFhlAUL6Wj",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "curl ifconfig.me"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        96
+      ],
+      "id": "6f4cbb10-0630-43d9-a9db-f1dd6beb4c98",
+      "name": "Execute Command1"
+    },
+    {
+      "parameters": {
+        "fromEmail": "bhu2fafo@gmail.com",
+        "toEmail": "={{ $('Split Out').item.json.mailIDs }}",
+        "subject": "ping",
+        "html": "={{ $json.stdout }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1504,
+        -96
+      ],
+      "id": "63983172-2daf-4455-b15b-9bc8e50ea40a",
+      "name": "Send email1",
+      "webhookId": "15667810-4999-4fba-8741-5edbd320fc57",
+      "credentials": {
+        "smtp": {
+          "id": "5NQPK4gFhlAUL6Wj",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "SendAndWait email": [
+      {
+        "json": {
+          "data": {
+            "enter profile": "bhu1",
+            "requests?": "ping"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "SendAndWait email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SendAndWait email": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Command1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "Send email1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command1": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "123f0f9e-e3b3-4263-b426-f74541af793d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1d1b140a0d104045a3af839d4a5a8d1be6cff40b124f78c6d856c9dc45da5cc8"
+  },
+  "id": "XUZ3gqt2WrJJjaUk",
+  "tags": []
+}

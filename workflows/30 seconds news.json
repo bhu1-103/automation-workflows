@@ -1,0 +1,352 @@
+{
+  "name": "30 seconds news",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        -80
+      ],
+      "id": "cc2ddab7-6858-404b-95b3-82a813fb4dbe",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        336
+      ],
+      "id": "8651825e-d92c-4b9e-857f-aba30677f013",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://krebsonsecurity.com/feed",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -224,
+        336
+      ],
+      "id": "9b35745a-787d-47a7-b8a8-b74034cea457",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "maxItems": 3
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        0,
+        320
+      ],
+      "id": "469d0db7-5433-45b2-9b52-8e7b9c3a5c28",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "command": "figlet -f slant \"DAILY NEWS\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "4eb3fd2d-080b-407a-8680-4fc48261eb4b",
+      "name": "Execute Command"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Your job is to summarize this article in 2 sentences. nothing else must be sent other than the summary\n\n {{ $json['content:encoded'] }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        208,
+        320
+      ],
+      "id": "1859de61-dfd8-440a-8fa7-df811fda9f7f",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "gemma3:1b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmOllama",
+      "typeVersion": 1,
+      "position": [
+        144,
+        528
+      ],
+      "id": "c47586e6-a420-4ad7-8fe4-0d7f6441296e",
+      "name": "Ollama Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "wmEkTHTCX1CDfAMS",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ea918695-6e0b-4da9-b898-2b334fcf36ab",
+              "name": "creator",
+              "value": "={{ $('Limit').item.json.creator }}",
+              "type": "string"
+            },
+            {
+              "id": "4f1ffa96-9fd1-426d-8ada-08a9b29dabeb",
+              "name": "title",
+              "value": "={{ $('Limit').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "8e43e38c-2060-4adb-bb52-b3a8a99fe647",
+              "name": "link",
+              "value": "={{ $('Limit').item.json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "ae51da81-89cf-4fbd-8177-eded375b0f18",
+              "name": "pubDate",
+              "value": "={{ $('Limit').item.json.pubDate }}",
+              "type": "string"
+            },
+            {
+              "id": "9f920685-39eb-46ca-837d-5001b3be9895",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        256
+      ],
+      "id": "b4b8fc03-9462-489d-b544-5473b72c6050",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=**{{ $json.title }}**\n\n`{{ $('Basic LLM Chain').item.json.text }}`\n\nreference: {{ $json.link }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        944,
+        96
+      ],
+      "id": "55d60d57-6f58-41ec-97bd-873f90a6f41a",
+      "name": "Discord1",
+      "webhookId": "6230989e-2833-4bbd-8d8a-ce160c42b57c",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "y6oalUYcQViI63sL",
+          "name": "news channel"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "random \"here is your tech news\" quote. nothing else",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        96,
+        -16
+      ],
+      "id": "3d9ce844-b264-49ba-9fc2-1f8461b0a86c",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "model": "gemma3:1b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmOllama",
+      "typeVersion": 1,
+      "position": [
+        96,
+        160
+      ],
+      "id": "46dc786d-bd10-4f29-a95f-352e39d67fec",
+      "name": "Ollama Model1",
+      "credentials": {
+        "ollamaApi": {
+          "id": "wmEkTHTCX1CDfAMS",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        736,
+        96
+      ],
+      "id": "676668cb-2efd-4190-8852-9f94da37af75",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        []
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        []
+      ]
+    },
+    "Ollama Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Discord1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "772f7b8d-069f-4126-8ef0-3213a5961ac4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1d1b140a0d104045a3af839d4a5a8d1be6cff40b124f78c6d856c9dc45da5cc8"
+  },
+  "id": "vu4LGEemCG9lcwep",
+  "tags": []
+}

@@ -1,0 +1,412 @@
+{
+  "name": "yt-alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -432,
+        448
+      ],
+      "id": "f26b93aa-05b1-4d66-bb7c-8559239fcf04",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://lux.camera/rss",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -208,
+        592
+      ],
+      "id": "6c554bf1-bd0e-48d1-a14e-9458773078f2",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "maxItems": 10
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        16,
+        592
+      ],
+      "id": "5f53716e-12fe-42dc-9e82-6b157d4a725c",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Your job is to summarize this article in 2 sentences. do not type anything else\n{{ $json['content:encodedSnippet'].slice(0,500) }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        240,
+        592
+      ],
+      "id": "fdd572c7-e00b-430f-8f2a-bc87d6712f23",
+      "name": "Basic LLM Chain",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "model": "gemma3:1b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmOllama",
+      "typeVersion": 1,
+      "position": [
+        320,
+        816
+      ],
+      "id": "368f64b9-4d03-455f-af9f-cae883cafc95",
+      "name": "Ollama Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "wmEkTHTCX1CDfAMS",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ea918695-6e0b-4da9-b898-2b334fcf36ab",
+              "name": "creator",
+              "value": "={{ $('Limit').item.json.creator }}",
+              "type": "string"
+            },
+            {
+              "id": "4f1ffa96-9fd1-426d-8ada-08a9b29dabeb",
+              "name": "title",
+              "value": "={{ $('Limit').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "8e43e38c-2060-4adb-bb52-b3a8a99fe647",
+              "name": "link",
+              "value": "={{ $('Limit').item.json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "ae51da81-89cf-4fbd-8177-eded375b0f18",
+              "name": "pubDate",
+              "value": "={{ $('Limit').item.json.pubDate }}",
+              "type": "string"
+            },
+            {
+              "id": "9f920685-39eb-46ca-837d-5001b3be9895",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        592
+      ],
+      "id": "f9438c01-5b47-49ab-994f-25160e3b6c73",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=**{{ $json.title }}**\n\n`{{ $('Basic LLM Chain').item.json.text }}`\n\nreference: {{ $json.link }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        592
+      ],
+      "id": "755a68ee-70e3-461d-b04d-a8d2e6538eac",
+      "name": "Discord1",
+      "webhookId": "27bf81a9-9a41-4063-96d5-ab0e4c92ddd2",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "y6oalUYcQViI63sL",
+          "name": "news channel"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        816,
+        592
+      ],
+      "id": "85b683b8-ed77-4869-8996-c332badf2bae",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b95b89d6-3a4b-42bb-8929-4ebc587dc227",
+              "name": "channelIDs",
+              "value": "[\n\"UCoZQiN0o7f36H7PaW4fVhFw\",\n\"UCjFaPUcJU1vwk193mnW_w1w\",\n\"UCg3tygBbdzyLEZ4lPMpCAFw\",\n\"UCYLVdirPWr2C47oPHPFF4kw\",\n\"UCqxM9T6ksiOVKIkb88S2r7Q\",\n\"UCWFNUk2LHUQdRzQcJLYZmcg\",\n\"UCr613nJgA50o8DUUT00qHvw\",\n\"UCKF5151a6yAooOILrYTvfJg\",\n\"UC_0CVCfC_3iuHqmyClu59Uw\",\n\"UCRg2tBkpKYDxOKtX3GvLZcQ\",\n\"UCgRaK4A7yi4ZELCLUjdP_pg\",\n\"UCOgbXMbVoYzPPx3pqOPHeOw\"\n]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -208,
+        288
+      ],
+      "id": "50dc892f-bb7d-4b02-95ab-98ada7ea305c",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "url": "=https://www.youtube.com/feeds/videos.xml?channel_id={{ $json.channelIDs }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        304,
+        288
+      ],
+      "id": "75cc0ae2-f17a-435f-8958-abc09011f636",
+      "name": "RSS Read1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "channelIDs",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        16,
+        288
+      ],
+      "id": "396c94ef-8588-4ff0-9ff6-a75b4619344a",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "={{ $json.link }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        816,
+        288
+      ],
+      "id": "0e81a556-401f-4dc9-8e97-095d0cabb928",
+      "name": "Discord",
+      "webhookId": "27bf81a9-9a41-4063-96d5-ab0e4c92ddd2",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "wc31hrgAduO7kTKO",
+          "name": "retro game yt alert"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "78bca486-9ce5-4b45-9b73-c6121d55ceff",
+              "leftValue": "={{ $json[\"isoDate\"].split(\"T\")[0] }}",
+              "rightValue": "={{ new Date(Date.now() - 24*60*60*1000).toISOString().split(\"T\")[0] }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "afterOrEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        288
+      ],
+      "id": "83ab7bed-7be3-49d1-8d7f-33f3df27658a",
+      "name": "Filter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Discord1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "RSS Read1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "e75b8fcd-ab92-443c-abde-bf3ba04c30b1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1d1b140a0d104045a3af839d4a5a8d1be6cff40b124f78c6d856c9dc45da5cc8"
+  },
+  "id": "rITH9Kbe7cvSU64k",
+  "tags": []
+}
