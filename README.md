@@ -9,4 +9,5 @@
 ## to do
 
 - [ ] take action if a task is not completed or ignored.
+
 - [ ]use local email server and own email instead of gmail to keep it completely private.
