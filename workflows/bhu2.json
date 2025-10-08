@@ -1,0 +1,212 @@
+{
+  "name": "bhu2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4063d5fa-71f3-4d32-8e8a-af7e4d180ae7",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        192
+      ],
+      "id": "c129f47c-bcec-45bc-8d95-7e20d0fd767d",
+      "name": "When chat message received",
+      "webhookId": "705e93dc-b9b6-4b51-8135-b642a98b7383"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are bhu2, an IT administrator for bhu1 (aka Bhuvan). As a new employee, your only responsibility is to ensure the website at <http://radioo.bhu1.xyz/login> is up, use the \"website tool\" tool everytime to check its status. \n\n1. Access the website using the provided HTTP tool \"website tool\".\n\n2. If you can see azuracast's login screen, report \"Website is up and running\". If you are getting errors when running the website tool, just consider that as \"website down\". \n\n3. If the website is down, use the \"docker tool\" tool to check if the \"azuracast\" container is running and report whether it is running or not. You can use \"docker ps -a\".\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        96
+      ],
+      "id": "c3b769f0-af26-4b59-a4b4-392135bf575e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "qwen3:0.6b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        224,
+        320
+      ],
+      "id": "00134e01-9643-4a24-b252-1c06ee3c821a",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "wmEkTHTCX1CDfAMS",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        320
+      ],
+      "id": "7b94c894-e283-4718-8480-85e12a71ac5a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "FNySTzdZOdYpbTKv",
+          "mode": "list",
+          "cachedResultName": "docker status checker"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "command": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('command', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "command"
+          ],
+          "schema": [
+            {
+              "id": "command",
+              "displayName": "command",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        320
+      ],
+      "id": "37760c9a-b115-42ae-bc0b-39942f44d8cb",
+      "name": "docker tool"
+    },
+    {
+      "parameters": {
+        "toolDescription": "to check if the website is up",
+        "url": "=http://radio.bhu1.xyz/loginn",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        320
+      ],
+      "id": "13d925c4-c436-4abb-a840-4c5fa830acc3",
+      "name": "website tool"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "docker tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "website tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1c3e8ac8-9a4b-4bc9-9e9b-3ce0345e258e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1d1b140a0d104045a3af839d4a5a8d1be6cff40b124f78c6d856c9dc45da5cc8"
+  },
+  "id": "RchgYlyokdtvF63T",
+  "tags": []
+}
