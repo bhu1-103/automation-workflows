@@ -1,0 +1,73 @@
+{
+  "name": "docker status checker",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "command"
+            }
+          ]
+        }
+      },
+      "id": "e5080974-40b1-4450-a6b9-c695d47eb0c5",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        432,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.command }}"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        640,
+        144
+      ],
+      "id": "c5d0d58c-11ad-4ce5-9797-4607f047d251",
+      "name": "Execute a command",
+      "credentials": {
+        "sshPassword": {
+          "id": "am1jZtIr2py89FTY",
+          "name": "SSH Password account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Execute a command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a command": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b443fc04-b0aa-4d0b-8f9a-ab12647fe868",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1d1b140a0d104045a3af839d4a5a8d1be6cff40b124f78c6d856c9dc45da5cc8"
+  },
+  "id": "FNySTzdZOdYpbTKv",
+  "tags": []
+}
